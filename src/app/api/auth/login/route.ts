@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { setSessionCookie } from "@/lib/auth";
+import { getUniqueIdeaCount, setSessionCookie } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
@@ -35,6 +35,7 @@ export async function POST(req: Request) {
     }
 
     await setSessionCookie(user.id);
+    const uniqueIdeaCount = await getUniqueIdeaCount(user.id);
 
     return NextResponse.json({
       user: {
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
         name: user.name,
         email: user.email,
         isDemo: user.isDemo,
-        uniqueIdeaCount: user._count.ideas,
+        uniqueIdeaCount,
       },
     });
   } catch {

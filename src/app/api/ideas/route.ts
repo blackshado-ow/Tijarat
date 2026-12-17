@@ -75,29 +75,50 @@ export async function POST(req: Request) {
       userNotes: {},
     };
 
-    const created = await prisma.idea.create({
-      data: {
-        userId: user.id,
-        title,
-        description,
-        targetLocation,
-        targetSegment,
-        pricePoint,
-        incomeTier,
-        capitalRequired: report.capitalRequired,
-        viabilityScore: report.viabilityScore,
-        demandScore: report.scores.demand,
-        competitionGapScore: report.scores.competitionGap,
-        purchasingPowerScore: report.scores.purchasingPower,
-        executionRiskScore: report.scores.executionRisk,
-        reportJson: JSON.stringify(report),
-        assumptionsJson: JSON.stringify(initialAssumptions),
-        validationChecklistJson: JSON.stringify(report.validationPlaybook.checklist),
-      },
-      include: { _count: { select: { qaMessages: true } } },
+    const userIdeas = await prisma.idea.findMany({
+      where: { userId: user.id },
+      select: { id: true, title: true },
     });
+    const existingSameTitle = userIdeas.find(
+      (i) => i.title.trim().toLowerCase() === title.toLowerCase()
+    );
 
-    return NextResponse.json({ idea: serializeIdea(created) }, { status: 201 });
+    const payload = {
+      title,
+      description,
+      targetLocation,
+      targetSegment,
+      pricePoint,
+      incomeTier,
+      capitalRequired: report.capitalRequired,
+      viabilityScore: report.viabilityScore,
+      demandScore: report.scores.demand,
+      competitionGapScore: report.scores.competitionGap,
+      purchasingPowerScore: report.scores.purchasingPower,
+      executionRiskScore: report.scores.executionRisk,
+      reportJson: JSON.stringify(report),
+      assumptionsJson: JSON.stringify(initialAssumptions),
+      validationChecklistJson: JSON.stringify(report.validationPlaybook.checklist),
+    };
+
+    const saved = existingSameTitle
+      ? await prisma.idea.update({
+          where: { id: existingSameTitle.id },
+          data: payload,
+          include: { _count: { select: { qaMessages: true } } },
+        })
+      : await prisma.idea.create({
+          data: {
+            userId: user.id,
+            ...payload,
+          },
+          include: { _count: { select: { qaMessages: true } } },
+        });
+
+    return NextResponse.json(
+      { idea: serializeIdea(saved) },
+      { status: existingSameTitle ? 200 : 201 }
+    );
   } catch (err) {
     console.error("Error creating idea:", err);
     return NextResponse.json(

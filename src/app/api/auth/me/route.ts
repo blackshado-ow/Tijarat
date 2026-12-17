@@ -13,7 +13,7 @@ export async function GET() {
       name: user.name,
       email: user.email,
       isDemo: user.isDemo,
-      uniqueIdeaCount: user._count.ideas,
+      uniqueIdeaCount: user.uniqueIdeaCount,
     },
   });
 }

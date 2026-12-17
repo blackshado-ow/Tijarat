@@ -91,7 +91,9 @@ export default function IdeaHistoryView({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-white">
-            Idea History ({ideas.length} Unique Ideas)
+            Idea History (
+            {new Set(ideas.map((i) => i.title.trim().toLowerCase())).size} Unique
+            Ideas)
           </h1>
           <p className="text-sm text-slate-400">
             Revisit any market viability report, track validation progress, or select 2 ideas to compare side by side.

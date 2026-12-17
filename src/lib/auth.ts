@@ -33,6 +33,14 @@ export async function clearSessionCookie(): Promise<void> {
   cookieStore.delete(COOKIE_NAME);
 }
 
+export async function getUniqueIdeaCount(userId: string): Promise<number> {
+  const rows = await prisma.idea.findMany({
+    where: { userId },
+    select: { title: true },
+  });
+  return new Set(rows.map((r) => r.title.trim().toLowerCase())).size;
+}
+
 export async function getCurrentUser() {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
@@ -51,12 +59,12 @@ export async function getCurrentUser() {
         email: true,
         isDemo: true,
         createdAt: true,
-        _count: {
-          select: { ideas: true },
-        },
       },
     });
-    return user;
+    if (!user) return null;
+
+    const uniqueIdeaCount = await getUniqueIdeaCount(user.id);
+    return { ...user, uniqueIdeaCount };
   } catch {
     return null;
   }

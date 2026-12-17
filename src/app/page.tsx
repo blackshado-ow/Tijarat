@@ -25,6 +25,9 @@ export default function HomePage() {
     []
   );
 
+  const countUniqueTitles = (list: IdeaRecord[]) =>
+    new Set(list.map((i) => i.title.trim().toLowerCase())).size;
+
   const loadIdeas = useCallback(async () => {
     const res = await fetch("/api/ideas");
     if (!res.ok) return [];
@@ -32,7 +35,7 @@ export default function HomePage() {
     const list: IdeaRecord[] = data.ideas || [];
     setIdeas(list);
     setUser((prev) =>
-      prev ? { ...prev, uniqueIdeaCount: list.length } : prev
+      prev ? { ...prev, uniqueIdeaCount: countUniqueTitles(list) } : prev
     );
     return list;
   }, []);
@@ -114,10 +117,14 @@ export default function HomePage() {
   }
 
   function handleIdeaCreated(newIdea: IdeaRecord) {
-    setIdeas((prev) => [newIdea, ...prev]);
-    setUser((prev) =>
-      prev ? { ...prev, uniqueIdeaCount: prev.uniqueIdeaCount + 1 } : prev
-    );
+    setIdeas((prev) => {
+      const filtered = prev.filter((i) => i.id !== newIdea.id);
+      const next = [newIdea, ...filtered];
+      setUser((u) =>
+        u ? { ...u, uniqueIdeaCount: countUniqueTitles(next) } : u
+      );
+      return next;
+    });
     setActiveIdea(newIdea);
     setActiveQaMessages([]);
     setActiveView("report");
@@ -144,7 +151,7 @@ export default function HomePage() {
     const next = ideas.filter((i) => i.id !== ideaId);
     setIdeas(next);
     setUser((prev) =>
-      prev ? { ...prev, uniqueIdeaCount: next.length } : prev
+      prev ? { ...prev, uniqueIdeaCount: countUniqueTitles(next) } : prev
     );
     if (activeIdea?.id === ideaId) {
       setActiveIdea(null);
