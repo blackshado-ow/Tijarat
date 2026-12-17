@@ -1,0 +1,10 @@
+   ▲ Next.js 15.5.31 (Turbopack)
+   - Local:        http://localhost:3097
+   - Network:      http://192.168.1.14:3097
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 1568ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3.6s
+ GET / 200 in 4177ms

@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  isDemo       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  ideas        Idea[]
+}
+
+model Idea {
+  id                      String      @id @default(cuid())
+  userId                  String
+  user                    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title                   String
+  description             String
+  targetLocation          String
+  targetSegment           String
+  pricePoint              Int         @default(499)
+  incomeTier              String      @default("middle")
+  capitalRequired         String      @default("Low-Medium")
+  viabilityScore          Int
+  demandScore             Int
+  competitionGapScore     Int
+  purchasingPowerScore    Int
+  executionRiskScore      Int
+  reportJson              String
+  assumptionsJson         String
+  validationChecklistJson String
+  createdAt               DateTime    @default(now())
+  updatedAt               DateTime    @updatedAt
+  qaMessages              QaMessage[]
+}
+
+model QaMessage {
+  id           String   @id @default(cuid())
+  ideaId       String
+  idea         Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  sectionKey   String
+  sectionTitle String
+  role         String
+  content      String
+  createdAt    DateTime @default(now())
+}
