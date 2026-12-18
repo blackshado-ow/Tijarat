@@ -44,6 +44,7 @@ import QaDrawer from "./QaDrawer";
 
 interface ReportViewProps {
   idea: IdeaRecord;
+  isDemo?: boolean;
   qaMessages: QaMessageRecord[];
   onIdeaUpdated: (updated: IdeaRecord) => void;
   onNewQaMessages: (msgs: QaMessageRecord[]) => void;
@@ -78,6 +79,7 @@ function HoverAskPill() {
 
 export default function ReportView({
   idea,
+  isDemo,
   qaMessages,
   onIdeaUpdated,
   onNewQaMessages,
@@ -150,7 +152,10 @@ export default function ReportView({
       const res = await fetch(`/api/ideas/${idea.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ assumptions: next }),
+        body: JSON.stringify({
+          assumptions: next,
+          demoIdea: isDemo ? idea : undefined,
+        }),
       });
       const data = await res.json();
       if (res.ok && data.idea) {
@@ -192,7 +197,10 @@ export default function ReportView({
     const res = await fetch(`/api/ideas/${idea.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ validationChecklist: nextChecklist }),
+      body: JSON.stringify({
+        validationChecklist: nextChecklist,
+        demoIdea: isDemo ? idea : undefined,
+      }),
     });
     const data = await res.json();
     if (res.ok && data.idea) {
@@ -215,6 +223,7 @@ export default function ReportView({
           targetLocation: assumptions.targetLocation,
           pricePoint: assumptions.pricePoint,
           incomeTier: assumptions.incomeTier,
+          demoIdea: isDemo ? idea : undefined,
         }),
       });
       const data = await res.json();
@@ -253,7 +262,7 @@ export default function ReportView({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition hover:text-brand-300"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Idea History
+          {isDemo ? "Analyze Another Idea" : "Back to Idea History"}
         </button>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -1046,6 +1055,12 @@ export default function ReportView({
         open={drawerState.open}
         onClose={() => setDrawerState((prev) => ({ ...prev, open: false }))}
         ideaId={idea.id}
+        isDemo={isDemo}
+        demoMeta={{
+          title: idea.title,
+          targetLocation: assumptions.targetLocation,
+          pricePoint: assumptions.pricePoint,
+        }}
         sectionKey={drawerState.sectionKey}
         sectionTitle={drawerState.sectionTitle}
         sectionContext={drawerState.sectionContext}

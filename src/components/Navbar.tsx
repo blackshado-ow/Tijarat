@@ -131,28 +131,49 @@ export default function Navbar({
                       <p className="text-xs text-slate-400">{user.email}</p>
                     </div>
 
-                    {/* Clickable Unique Ideas Count -> Opens Idea History */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onNavigate("history");
-                      }}
-                      className="mt-3 flex w-full items-center justify-between rounded-lg border border-brand-500/30 bg-brand-500/10 p-3 text-left transition hover:bg-brand-500/20"
-                    >
-                      <div>
-                        <p className="text-xs font-medium text-brand-300">
-                          Unique Ideas Analyzed
+                    {/* Only show Unique Ideas & Idea History for logged-in accounts */}
+                    {user.isDemo ? (
+                      <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-left">
+                        <p className="text-xs font-semibold text-amber-300">
+                          Guest Demo Mode
                         </p>
-                        <p className="text-2xl font-bold text-white">
-                          {user.uniqueIdeaCount}
+                        <p className="mt-1 text-[11px] text-slate-300">
+                          Demo ideas are not saved. Create an account or sign in to unlock Idea History &amp; Unique Idea tracking.
                         </p>
-                        <p className="text-[11px] text-brand-300/80">
-                          Click to view Idea History & Compare
-                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            onLogout();
+                          }}
+                          className="mt-2.5 w-full rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+                        >
+                          Sign In / Create Account
+                        </button>
                       </div>
-                      <ChevronRight className="h-5 w-5 text-brand-300" />
-                    </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onNavigate("history");
+                        }}
+                        className="mt-3 flex w-full items-center justify-between rounded-lg border border-brand-500/30 bg-brand-500/10 p-3 text-left transition hover:bg-brand-500/20"
+                      >
+                        <div>
+                          <p className="text-xs font-medium text-brand-300">
+                            Unique Ideas Analyzed
+                          </p>
+                          <p className="text-2xl font-bold text-white">
+                            {user.uniqueIdeaCount}
+                          </p>
+                          <p className="text-[11px] text-brand-300/80">
+                            Click to view Idea History &amp; Compare
+                          </p>
+                        </div>
+                        <ChevronRight className="h-5 w-5 text-brand-300" />
+                      </button>
+                    )}
 
                     <button
                       type="button"

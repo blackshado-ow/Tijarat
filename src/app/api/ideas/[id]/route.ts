@@ -47,6 +47,105 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
+  const body = await req.json();
+
+  if (user.isDemo && body.demoIdea) {
+    const demo = body.demoIdea;
+    const baseReport = demo.report as MarketReport;
+    let nextReport = baseReport;
+    let nextViability = demo.viabilityScore as number;
+    let nextScores = {
+      demand: demo.demandScore as number,
+      competitionGap: demo.competitionGapScore as number,
+      purchasingPower: demo.purchasingPowerScore as number,
+      executionRisk: demo.executionRiskScore as number,
+    };
+    let nextAssumptions = demo.assumptions as IdeaAssumptions;
+    let nextChecklist = demo.validationChecklist as ValidationChecklistItem[];
+    let nextTitle = demo.title as string;
+    let nextDescription = demo.description as string;
+    let nextSegment = demo.targetSegment as string;
+    let nextLocation = demo.targetLocation as string;
+    let nextPrice = demo.pricePoint as number;
+    let nextIncomeTier = demo.incomeTier as "budget" | "middle" | "affluent";
+    let nextCapital = demo.capitalRequired as string;
+
+    if (body.reanalyze) {
+      nextTitle = String(body.title || nextTitle).trim();
+      nextDescription = String(body.description || nextDescription).trim();
+      nextSegment = String(body.targetSegment || nextSegment).trim();
+      nextLocation = String(
+        body.targetLocation || nextAssumptions.targetLocation
+      ).trim();
+      nextPrice =
+        Number(body.pricePoint) > 0
+          ? Number(body.pricePoint)
+          : nextAssumptions.pricePoint;
+      nextIncomeTier = (["budget", "middle", "affluent"].includes(body.incomeTier)
+        ? body.incomeTier
+        : nextAssumptions.incomeTier) as "budget" | "middle" | "affluent";
+
+      const regenerated = await generateMarketReport({
+        title: nextTitle,
+        description: nextDescription,
+        targetLocation: nextLocation,
+        targetSegment: nextSegment,
+        pricePoint: nextPrice,
+        incomeTier: nextIncomeTier,
+      });
+
+      nextReport = regenerated;
+      nextViability = regenerated.viabilityScore;
+      nextScores = regenerated.scores;
+      nextCapital = regenerated.capitalRequired;
+      nextAssumptions = {
+        ...nextAssumptions,
+        targetLocation: nextLocation,
+        pricePoint: nextPrice,
+        incomeTier: nextIncomeTier,
+        rejectedCompetitorIds: [],
+      };
+    } else if (body.assumptions) {
+      nextAssumptions = body.assumptions as IdeaAssumptions;
+      const recalc = recalculateReportFromAssumptions(
+        baseReport,
+        nextPrice,
+        nextLocation,
+        nextIncomeTier,
+        nextAssumptions
+      );
+      nextReport = recalc.updatedReport;
+      nextViability = recalc.viabilityScore;
+      nextScores = recalc.scores;
+    }
+
+    if (Array.isArray(body.validationChecklist)) {
+      nextChecklist = body.validationChecklist as ValidationChecklistItem[];
+    }
+
+    return NextResponse.json({
+      idea: {
+        ...demo,
+        title: nextTitle,
+        description: nextDescription,
+        targetLocation: nextLocation,
+        targetSegment: nextSegment,
+        pricePoint: nextPrice,
+        incomeTier: nextIncomeTier,
+        capitalRequired: nextCapital,
+        viabilityScore: nextViability,
+        demandScore: nextScores.demand,
+        competitionGapScore: nextScores.competitionGap,
+        purchasingPowerScore: nextScores.purchasingPower,
+        executionRiskScore: nextScores.executionRisk,
+        report: nextReport,
+        assumptions: nextAssumptions,
+        validationChecklist: nextChecklist,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+  }
+
   const existing = await prisma.idea.findFirst({
     where: { id, userId: user.id },
   });
@@ -55,7 +154,6 @@ export async function PATCH(
     return NextResponse.json({ error: "Idea not found" }, { status: 404 });
   }
 
-  const body = await req.json();
   const baseReport = JSON.parse(existing.reportJson) as MarketReport;
 
   let nextReport = baseReport;

@@ -63,12 +63,10 @@ export default function HomePage() {
       const data = await res.json();
       if (res.ok && data.user) {
         setUser(data.user);
-        const list = await loadIdeas();
-        if (list.length > 0) {
-          await handleSelectIdea(list[0].id, list);
-        } else {
-          setActiveView("history");
-        }
+        setIdeas([]);
+        setActiveIdea(null);
+        setActiveQaMessages([]);
+        setActiveView("new");
       }
     } finally {
       setDemoLoading(false);
@@ -117,14 +115,16 @@ export default function HomePage() {
   }
 
   function handleIdeaCreated(newIdea: IdeaRecord) {
-    setIdeas((prev) => {
-      const filtered = prev.filter((i) => i.id !== newIdea.id);
-      const next = [newIdea, ...filtered];
-      setUser((u) =>
-        u ? { ...u, uniqueIdeaCount: countUniqueTitles(next) } : u
-      );
-      return next;
-    });
+    if (!user?.isDemo) {
+      setIdeas((prev) => {
+        const filtered = prev.filter((i) => i.id !== newIdea.id);
+        const next = [newIdea, ...filtered];
+        setUser((u) =>
+          u ? { ...u, uniqueIdeaCount: countUniqueTitles(next) } : u
+        );
+        return next;
+      });
+    }
     setActiveIdea(newIdea);
     setActiveQaMessages([]);
     setActiveView("report");
@@ -192,12 +192,15 @@ export default function HomePage() {
           <ReportView
             key={activeIdea.id}
             idea={activeIdea}
+            isDemo={Boolean(user.isDemo)}
             qaMessages={activeQaMessages}
             onIdeaUpdated={handleIdeaUpdated}
             onNewQaMessages={handleNewQaMessages}
-            onBackToHistory={() => setActiveView("history")}
+            onBackToHistory={() =>
+              setActiveView(user.isDemo ? "new" : "history")
+            }
           />
-        ) : activeView === "history" ? (
+        ) : activeView === "history" && !user.isDemo ? (
           <IdeaHistoryView
             ideas={ideas}
             onSelectIdea={(id) => handleSelectIdea(id)}

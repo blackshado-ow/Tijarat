@@ -8,6 +8,12 @@ interface QaDrawerProps {
   open: boolean;
   onClose: () => void;
   ideaId: string;
+  isDemo?: boolean;
+  demoMeta?: {
+    title: string;
+    targetLocation: string;
+    pricePoint: number;
+  };
   sectionKey: string;
   sectionTitle: string;
   sectionContext: unknown;
@@ -19,6 +25,8 @@ export default function QaDrawer({
   open,
   onClose,
   ideaId,
+  isDemo,
+  demoMeta,
   sectionKey,
   sectionTitle,
   sectionContext,
@@ -56,6 +64,7 @@ export default function QaDrawer({
           sectionTitle,
           sectionContext,
           question: trimmed,
+          demoMeta: isDemo ? demoMeta : undefined,
         }),
       });
       const data = await res.json();

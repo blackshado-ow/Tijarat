@@ -9,16 +9,22 @@ function getJwtSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export async function createSessionToken(userId: string): Promise<string> {
-  return new SignJWT({ userId })
+export async function createSessionToken(
+  userId: string,
+  isDemo = false
+): Promise<string> {
+  return new SignJWT({ userId, isDemo })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
     .sign(getJwtSecret());
 }
 
-export async function setSessionCookie(userId: string): Promise<void> {
-  const token = await createSessionToken(userId);
+export async function setSessionCookie(
+  userId: string,
+  isDemo = false
+): Promise<void> {
+  const token = await createSessionToken(userId, isDemo);
   const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
@@ -49,7 +55,19 @@ export async function getCurrentUser() {
   try {
     const { payload } = await jwtVerify(token, getJwtSecret());
     const userId = payload.userId as string | undefined;
+    const isDemo = Boolean(payload.isDemo);
     if (!userId) return null;
+
+    if (isDemo) {
+      return {
+        id: "guest-demo",
+        name: "Guest (Demo Mode)",
+        email: "demo@tijarat.ai",
+        isDemo: true,
+        createdAt: new Date(),
+        uniqueIdeaCount: 0,
+      };
+    }
 
     const user = await prisma.user.findUnique({
       where: { id: userId },

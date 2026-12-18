@@ -44,17 +44,52 @@ export async function POST(
   }
 
   const { id } = await context.params;
+  const { sectionKey, sectionTitle, sectionContext, question, demoMeta } =
+    await req.json();
+  if (!question || !String(question).trim()) {
+    return NextResponse.json({ error: "Question is required." }, { status: 400 });
+  }
+
+  if (user.isDemo) {
+    const trimmedQ = String(question).trim();
+    const { answer, modelUsed } = await answerContextualQuestion({
+      ideaTitle: String(demoMeta?.title || "Demo Idea"),
+      targetLocation: String(demoMeta?.targetLocation || "India"),
+      pricePoint: Number(demoMeta?.pricePoint || 499),
+      sectionTitle: String(sectionTitle || "Market Viability Report"),
+      sectionContext,
+      question: trimmedQ,
+    });
+    const now = new Date().toISOString();
+    return NextResponse.json({
+      userMessage: {
+        id: `demo-u-${Date.now()}`,
+        ideaId: id,
+        sectionKey: String(sectionKey || "general"),
+        sectionTitle: String(sectionTitle || "Market Viability Report"),
+        role: "user",
+        content: trimmedQ,
+        createdAt: now,
+      },
+      assistantMessage: {
+        id: `demo-a-${Date.now() + 1}`,
+        ideaId: id,
+        sectionKey: String(sectionKey || "general"),
+        sectionTitle: String(sectionTitle || "Market Viability Report"),
+        role: "assistant",
+        content: answer,
+        createdAt: now,
+      },
+      modelUsed,
+    });
+  }
+
   const idea = await prisma.idea.findFirst({
     where: { id, userId: user.id },
   });
 
   if (!idea) {
     return NextResponse.json({ error: "Idea not found" }, { status: 404 });
-  }
-
-  const { sectionKey, sectionTitle, sectionContext, question } = await req.json();
-  if (!question || !String(question).trim()) {
-    return NextResponse.json({ error: "Question is required." }, { status: 400 });
   }
 
   const userMsg = await prisma.qaMessage.create({

@@ -1,21 +1,17 @@
 import { NextResponse } from "next/server";
-import { getOrCreateDemoUser } from "@/lib/demo-seed";
-import { getUniqueIdeaCount, setSessionCookie } from "@/lib/auth";
+import { setSessionCookie } from "@/lib/auth";
 
 export async function POST() {
   try {
-    const demoUser = await getOrCreateDemoUser();
-    await setSessionCookie(demoUser.id);
-
-    const uniqueIdeaCount = await getUniqueIdeaCount(demoUser.id);
+    await setSessionCookie("guest-demo", true);
 
     return NextResponse.json({
       user: {
-        id: demoUser.id,
-        name: demoUser.name,
-        email: demoUser.email,
-        isDemo: demoUser.isDemo,
-        uniqueIdeaCount,
+        id: "guest-demo",
+        name: "Guest (Demo Mode)",
+        email: "demo@tijarat.ai",
+        isDemo: true,
+        uniqueIdeaCount: 0,
       },
     });
   } catch {

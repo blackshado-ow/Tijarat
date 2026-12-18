@@ -11,6 +11,10 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  if (user.isDemo) {
+    return NextResponse.json({ ideas: [] });
+  }
+
   const ideas = await prisma.idea.findMany({
     where: { userId: user.id },
     orderBy: { updatedAt: "desc" },
@@ -74,6 +78,37 @@ export async function POST(req: Request) {
       },
       userNotes: {},
     };
+
+    if (user.isDemo) {
+      const now = new Date().toISOString();
+      return NextResponse.json(
+        {
+          idea: {
+            id: `demo-${Date.now()}`,
+            userId: user.id,
+            title,
+            description,
+            targetLocation,
+            targetSegment,
+            pricePoint,
+            incomeTier,
+            capitalRequired: report.capitalRequired,
+            viabilityScore: report.viabilityScore,
+            demandScore: report.scores.demand,
+            competitionGapScore: report.scores.competitionGap,
+            purchasingPowerScore: report.scores.purchasingPower,
+            executionRiskScore: report.scores.executionRisk,
+            report,
+            assumptions: initialAssumptions,
+            validationChecklist: report.validationPlaybook.checklist,
+            createdAt: now,
+            updatedAt: now,
+            qaCount: 0,
+          },
+        },
+        { status: 201 }
+      );
+    }
 
     const userIdeas = await prisma.idea.findMany({
       where: { userId: user.id },
