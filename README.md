@@ -3,7 +3,7 @@
 > **Helping first-time entrepreneurs make informed business decisions without letting AI make those decisions for them.**
 
 **Tijarat** is an evidence-backed market research and demand validation platform for first-time founders. Instead of generating static, black-box AI advice, Tijarat guides entrepreneurs through a transparent 3-step pipeline—**Check Idea → Review & Add Sources → Interactive Viability Report**—where founders can edit assumptions, reject irrelevant competitors, track validation experiments, and drill down into any finding with contextual AI Q&A.
-
+https://tijarat-3iyd.onrender.com/
 ---
 
 ## Key Features
